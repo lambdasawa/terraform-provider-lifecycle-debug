@@ -1,3 +1,3 @@
-provider "scaffolding" {
+provider "lifecycle-debug" {
   # example configuration here
 }
