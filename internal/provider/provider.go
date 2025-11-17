@@ -32,6 +32,7 @@ type ScaffoldingProvider struct {
 // ScaffoldingProviderModel describes the provider data model.
 type ScaffoldingProviderModel struct {
 	Endpoint types.String `tfsdk:"endpoint"`
+	LogFile  types.String `tfsdk:"log_file"`
 }
 
 func (p *ScaffoldingProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -52,6 +53,10 @@ func (p *ScaffoldingProvider) Schema(ctx context.Context, req provider.SchemaReq
 				MarkdownDescription: "Example provider attribute",
 				Optional:            true,
 			},
+			"log_file": schema.StringAttribute{
+				MarkdownDescription: "Path to lifecycle debug log file",
+				Optional:            true,
+			},
 		},
 	}
 }
@@ -70,6 +75,9 @@ func (p *ScaffoldingProvider) Configure(ctx context.Context, req provider.Config
 
 	// Configuration values are now available.
 	// if data.Endpoint.IsNull() { /* ... */ }
+	if !data.LogFile.IsNull() {
+		setLifecycleLogFile(data.LogFile.ValueString())
+	}
 
 	// Example client configuration for data sources and resources
 	client := http.DefaultClient
