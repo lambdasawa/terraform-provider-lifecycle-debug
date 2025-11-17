@@ -35,11 +35,17 @@ type ScaffoldingProviderModel struct {
 }
 
 func (p *ScaffoldingProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
+	done := logLifecycle("ScaffoldingProvider.Metadata")
+	defer done()
+
 	resp.TypeName = "scaffolding"
 	resp.Version = p.version
 }
 
 func (p *ScaffoldingProvider) Schema(ctx context.Context, req provider.SchemaRequest, resp *provider.SchemaResponse) {
+	done := logLifecycle("ScaffoldingProvider.Schema")
+	defer done()
+
 	resp.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
@@ -51,6 +57,9 @@ func (p *ScaffoldingProvider) Schema(ctx context.Context, req provider.SchemaReq
 }
 
 func (p *ScaffoldingProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
+	done := logLifecycle("ScaffoldingProvider.Configure")
+	defer done()
+
 	var data ScaffoldingProviderModel
 
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
@@ -69,20 +78,32 @@ func (p *ScaffoldingProvider) Configure(ctx context.Context, req provider.Config
 }
 
 func (p *ScaffoldingProvider) Resources(ctx context.Context) []func() resource.Resource {
+	done := logLifecycle("ScaffoldingProvider.Resources")
+	defer done()
+
 	return []func() resource.Resource{
 		NewExampleResource,
 	}
 }
 
 func (p *ScaffoldingProvider) EphemeralResources(ctx context.Context) []func() ephemeral.EphemeralResource {
+	done := logLifecycle("ScaffoldingProvider.EphemeralResources")
+	defer done()
+
 	return []func() ephemeral.EphemeralResource{}
 }
 
 func (p *ScaffoldingProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
+	done := logLifecycle("ScaffoldingProvider.DataSources")
+	defer done()
+
 	return []func() datasource.DataSource{}
 }
 
 func (p *ScaffoldingProvider) Functions(ctx context.Context) []func() function.Function {
+	done := logLifecycle("ScaffoldingProvider.Functions")
+	defer done()
+
 	return []func() function.Function{}
 }
 
