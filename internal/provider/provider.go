@@ -31,8 +31,7 @@ type ScaffoldingProvider struct {
 
 // ScaffoldingProviderModel describes the provider data model.
 type ScaffoldingProviderModel struct {
-	Endpoint types.String `tfsdk:"endpoint"`
-	LogFile  types.String `tfsdk:"log_file"`
+	LogFile types.String `tfsdk:"log_file"`
 }
 
 func (p *ScaffoldingProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -49,10 +48,6 @@ func (p *ScaffoldingProvider) Schema(ctx context.Context, req provider.SchemaReq
 
 	resp.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"endpoint": schema.StringAttribute{
-				MarkdownDescription: "Example provider attribute",
-				Optional:            true,
-			},
 			"log_file": schema.StringAttribute{
 				MarkdownDescription: "Path to lifecycle debug log file",
 				Optional:            true,
