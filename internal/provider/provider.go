@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // Ensure ScaffoldingProvider satisfies various provider interfaces.
@@ -29,11 +28,6 @@ type ScaffoldingProvider struct {
 	version string
 }
 
-// ScaffoldingProviderModel describes the provider data model.
-type ScaffoldingProviderModel struct {
-	LogFile types.String `tfsdk:"log_file"`
-}
-
 func (p *ScaffoldingProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
 	done := logLifecycle("ScaffoldingProvider.Metadata")
 	defer done()
@@ -46,33 +40,12 @@ func (p *ScaffoldingProvider) Schema(ctx context.Context, req provider.SchemaReq
 	done := logLifecycle("ScaffoldingProvider.Schema")
 	defer done()
 
-	resp.Schema = schema.Schema{
-		Attributes: map[string]schema.Attribute{
-			"log_file": schema.StringAttribute{
-				MarkdownDescription: "Path to lifecycle debug log file",
-				Optional:            true,
-			},
-		},
-	}
+	resp.Schema = schema.Schema{}
 }
 
 func (p *ScaffoldingProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
 	done := logLifecycle("ScaffoldingProvider.Configure")
 	defer done()
-
-	var data ScaffoldingProviderModel
-
-	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	// Configuration values are now available.
-	// if data.Endpoint.IsNull() { /* ... */ }
-	if !data.LogFile.IsNull() {
-		setLifecycleLogFile(data.LogFile.ValueString())
-	}
 
 	// Example client configuration for data sources and resources
 	client := http.DefaultClient

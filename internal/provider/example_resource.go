@@ -31,7 +31,8 @@ type ExampleResource struct {
 
 // ExampleResourceModel describes the resource data model.
 type ExampleResourceModel struct {
-	Id types.String `tfsdk:"id"`
+	Id      types.String `tfsdk:"id"`
+	LogFile types.String `tfsdk:"log_file"`
 }
 
 func (r *ExampleResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -53,6 +54,13 @@ func (r *ExampleResource) Schema(ctx context.Context, req resource.SchemaRequest
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "Example identifier",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
+			"log_file": schema.StringAttribute{
+				Optional:            true,
+				MarkdownDescription: "Path to lifecycle debug log file for this resource",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -85,9 +93,6 @@ func (r *ExampleResource) Configure(ctx context.Context, req resource.ConfigureR
 }
 
 func (r *ExampleResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	done := logLifecycle("ExampleResource.Create")
-	defer done()
-
 	var data ExampleResourceModel
 
 	// Read Terraform plan data into the model
@@ -96,6 +101,11 @@ func (r *ExampleResource) Create(ctx context.Context, req resource.CreateRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	updateLogPath(data)
+
+	done := logLifecycle("ExampleResource.Create")
+	defer done()
 
 	// If applicable, this is a great opportunity to initialize any necessary
 	// provider client data and make a call using it.
@@ -114,9 +124,6 @@ func (r *ExampleResource) Create(ctx context.Context, req resource.CreateRequest
 }
 
 func (r *ExampleResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	done := logLifecycle("ExampleResource.Read")
-	defer done()
-
 	var data ExampleResourceModel
 
 	// Read Terraform prior state data into the model
@@ -125,6 +132,11 @@ func (r *ExampleResource) Read(ctx context.Context, req resource.ReadRequest, re
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	updateLogPath(data)
+
+	done := logLifecycle("ExampleResource.Read")
+	defer done()
 
 	// If applicable, this is a great opportunity to initialize any necessary
 	// provider client data and make a call using it.
@@ -139,9 +151,6 @@ func (r *ExampleResource) Read(ctx context.Context, req resource.ReadRequest, re
 }
 
 func (r *ExampleResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	done := logLifecycle("ExampleResource.Update")
-	defer done()
-
 	var data ExampleResourceModel
 
 	// Read Terraform plan data into the model
@@ -150,6 +159,11 @@ func (r *ExampleResource) Update(ctx context.Context, req resource.UpdateRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	updateLogPath(data)
+
+	done := logLifecycle("ExampleResource.Update")
+	defer done()
 
 	// If applicable, this is a great opportunity to initialize any necessary
 	// provider client data and make a call using it.
@@ -164,8 +178,6 @@ func (r *ExampleResource) Update(ctx context.Context, req resource.UpdateRequest
 }
 
 func (r *ExampleResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	done := logLifecycle("ExampleResource.Delete")
-	defer done()
 
 	var data ExampleResourceModel
 
@@ -175,6 +187,11 @@ func (r *ExampleResource) Delete(ctx context.Context, req resource.DeleteRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	updateLogPath(data)
+
+	done := logLifecycle("ExampleResource.Delete")
+	defer done()
 
 	// If applicable, this is a great opportunity to initialize any necessary
 	// provider client data and make a call using it.
@@ -190,4 +207,12 @@ func (r *ExampleResource) ImportState(ctx context.Context, req resource.ImportSt
 	defer done()
 
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+}
+
+func (r *ExampleResource) update(model ExampleResourceModel, name string) func() {
+	if !model.LogFile.IsNull() && !model.LogFile.IsUnknown() {
+		lifecycleFilePath = model.LogFile.ValueString()
+	}
+
+	return logLifecycleWithPath(lifecycleFilePath, name)
 }
