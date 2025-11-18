@@ -1,3 +1,3 @@
 provider "lifecycle-debug" {
-  # example configuration here
+  # lifecycle-debug configuration here
 }

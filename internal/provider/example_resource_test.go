@@ -25,12 +25,12 @@ func TestAccLifecycleDebugResource(t *testing.T) {
 					statecheck.ExpectKnownValue(
 						"lifecycle-debug.test",
 						tfjsonpath.New("id"),
-						knownvalue.StringExact("example-id"),
+						knownvalue.StringExact("lifecycle-debug-id"),
 					),
 					statecheck.ExpectKnownValue(
 						"lifecycle-debug.test",
 						tfjsonpath.New("defaulted"),
-						knownvalue.StringExact("example value when not configured"),
+						knownvalue.StringExact("lifecycle-debug value when not configured"),
 					),
 					statecheck.ExpectKnownValue(
 						"lifecycle-debug.test",
@@ -45,7 +45,7 @@ func TestAccLifecycleDebugResource(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				// This is not normally necessary, but is here because this
-				// example code does not have an actual upstream service.
+				// lifecycle-debug code does not have an actual upstream service.
 				// Once the Read method is able to refresh information from
 				// the upstream service, this can be removed.
 				ImportStateVerifyIgnore: []string{"configurable_attribute", "defaulted"},
@@ -57,12 +57,12 @@ func TestAccLifecycleDebugResource(t *testing.T) {
 					statecheck.ExpectKnownValue(
 						"lifecycle-debug.test",
 						tfjsonpath.New("id"),
-						knownvalue.StringExact("example-id"),
+						knownvalue.StringExact("lifecycle-debug-id"),
 					),
 					statecheck.ExpectKnownValue(
 						"lifecycle-debug.test",
 						tfjsonpath.New("defaulted"),
-						knownvalue.StringExact("example value when not configured"),
+						knownvalue.StringExact("lifecycle-debug value when not configured"),
 					),
 					statecheck.ExpectKnownValue(
 						"lifecycle-debug.test",

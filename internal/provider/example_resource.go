@@ -48,7 +48,7 @@ func (r *LifecycleDebugResource) Schema(ctx context.Context, req resource.Schema
 
 	resp.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "Example resource",
+		MarkdownDescription: "Lifecycle debug resource",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -111,13 +111,13 @@ func (r *LifecycleDebugResource) Create(ctx context.Context, req resource.Create
 	// provider client data and make a call using it.
 	// httpResp, err := r.client.Do(httpReq)
 	// if err != nil {
-	//     resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to create example, got error: %s", err))
+	//     resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to create lifecycle-debug resource, got error: %s", err))
 	//     return
 	// }
 
-	// For the purposes of this example code, hardcoding a response value to
+	// For the purposes of this lifecycle-debug code, hardcoding a response value to
 	// save into the Terraform state.
-	data.Id = types.StringValue("example-id")
+	data.Id = types.StringValue("lifecycle-debug-id")
 
 	// Save data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -142,7 +142,7 @@ func (r *LifecycleDebugResource) Read(ctx context.Context, req resource.ReadRequ
 	// provider client data and make a call using it.
 	// httpResp, err := r.client.Do(httpReq)
 	// if err != nil {
-	//     resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to read example, got error: %s", err))
+	//     resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to read lifecycle-debug resource, got error: %s", err))
 	//     return
 	// }
 
@@ -169,7 +169,7 @@ func (r *LifecycleDebugResource) Update(ctx context.Context, req resource.Update
 	// provider client data and make a call using it.
 	// httpResp, err := r.client.Do(httpReq)
 	// if err != nil {
-	//     resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to update example, got error: %s", err))
+	//     resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to update lifecycle-debug resource, got error: %s", err))
 	//     return
 	// }
 
@@ -197,7 +197,7 @@ func (r *LifecycleDebugResource) Delete(ctx context.Context, req resource.Delete
 	// provider client data and make a call using it.
 	// httpResp, err := r.client.Do(httpReq)
 	// if err != nil {
-	//     resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to delete example, got error: %s", err))
+	//     resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Unable to delete lifecycle-debug resource, got error: %s", err))
 	//     return
 	// }
 }
