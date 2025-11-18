@@ -31,19 +31,19 @@ type ExampleResource struct {
 
 // ExampleResourceModel describes the resource data model.
 type ExampleResourceModel struct {
-	Id      types.String `tfsdk:"id"`
-	LogFile types.String `tfsdk:"log_file"`
+	Id         types.String `tfsdk:"id"`
+	LogCommand types.String `tfsdk:"log_command"`
 }
 
 func (r *ExampleResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
-	done := logLifecycle("ExampleResource.Metadata")
+	done := logLifecycle("ExampleResource.Metadata", req)
 	defer done()
 
 	resp.TypeName = "lifecycle-debug"
 }
 
 func (r *ExampleResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
-	done := logLifecycle("ExampleResource.Schema")
+	done := logLifecycle("ExampleResource.Schema", req)
 	defer done()
 
 	resp.Schema = schema.Schema{
@@ -58,9 +58,9 @@ func (r *ExampleResource) Schema(ctx context.Context, req resource.SchemaRequest
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
-			"log_file": schema.StringAttribute{
+			"log_command": schema.StringAttribute{
 				Optional:            true,
-				MarkdownDescription: "Path to lifecycle debug log file for this resource",
+				MarkdownDescription: "Command to receive lifecycle debug logs via stdin for this resource",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -70,7 +70,7 @@ func (r *ExampleResource) Schema(ctx context.Context, req resource.SchemaRequest
 }
 
 func (r *ExampleResource) Configure(ctx context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
-	done := logLifecycle("ExampleResource.Configure")
+	done := logLifecycle("ExampleResource.Configure", req)
 	defer done()
 
 	// Prevent panic if the provider has not been configured.
@@ -102,7 +102,7 @@ func (r *ExampleResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
-	updateLogPath(data)
+	updateLogCommand(data)
 
 	done := logLifecycle("ExampleResource.Create")
 	defer done()
@@ -133,7 +133,7 @@ func (r *ExampleResource) Read(ctx context.Context, req resource.ReadRequest, re
 		return
 	}
 
-	updateLogPath(data)
+	updateLogCommand(data)
 
 	done := logLifecycle("ExampleResource.Read")
 	defer done()
@@ -160,7 +160,7 @@ func (r *ExampleResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	updateLogPath(data)
+	updateLogCommand(data)
 
 	done := logLifecycle("ExampleResource.Update")
 	defer done()
@@ -188,7 +188,7 @@ func (r *ExampleResource) Delete(ctx context.Context, req resource.DeleteRequest
 		return
 	}
 
-	updateLogPath(data)
+	updateLogCommand(data)
 
 	done := logLifecycle("ExampleResource.Delete")
 	defer done()
@@ -210,9 +210,9 @@ func (r *ExampleResource) ImportState(ctx context.Context, req resource.ImportSt
 }
 
 func (r *ExampleResource) update(model ExampleResourceModel, name string) func() {
-	if !model.LogFile.IsNull() && !model.LogFile.IsUnknown() {
-		lifecycleFilePath = model.LogFile.ValueString()
+	if !model.LogCommand.IsNull() && !model.LogCommand.IsUnknown() {
+		lifecycleLogCommand = model.LogCommand.ValueString()
 	}
 
-	return logLifecycleWithPath(lifecycleFilePath, name)
+	return logLifecycleWithCommand(lifecycleLogCommand, name)
 }

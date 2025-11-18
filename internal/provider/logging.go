@@ -1,53 +1,57 @@
 package provider
 
 import (
-	"fmt"
-	"os"
+	"bytes"
+	"encoding/json"
+	"os/exec"
 	"sync"
 	"time"
 )
 
 var (
-	lifecycleFilePath = "/tmp/terraform-lifecycle-debug.txt"
-	lifecycleFileMu   sync.Mutex
+	lifecycleLogCommand = "cat >> /tmp/terraform-lifecycle-debug.txt"
+	lifecycleLogMu      sync.Mutex
 )
 
-func appendLifecycleFileLogWithPath(path, name, phase string, extra map[string]interface{}) {
-	lifecycleFileMu.Lock()
-	defer lifecycleFileMu.Unlock()
+func appendLifecycleLogWithCommand(command, name, phase string) {
+	lifecycleLogMu.Lock()
+	defer lifecycleLogMu.Unlock()
 
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	payload := map[string]interface{}{
+		"time":  time.Now().Format(time.RFC3339Nano),
+		"name":  name,
+		"phase": phase,
+	}
+
+	b, err := json.Marshal(payload)
 	if err != nil {
-		return
-	}
-	defer f.Close()
-
-	line := fmt.Sprintf("%s %s %s", time.Now().Format(time.RFC3339Nano), name, phase)
-	for k, v := range extra {
-		line += fmt.Sprintf(" %s=%v", k, v)
+		payload["request_error"] = err.Error()
+		b, err = json.Marshal(payload)
+		if err != nil {
+			return
+		}
 	}
 
-	fmt.Fprintln(f, line)
+	cmd := exec.Command("sh", "-c", command)
+	cmd.Stdin = bytes.NewReader(append(b, '\n'))
+
+	_ = cmd.Run()
 }
 
-func logLifecycleWithPath(path, name string) func() {
-	start := time.Now()
-
-	appendLifecycleFileLogWithPath(path, name, "enter", nil)
+func logLifecycleWithCommand(command, name string) func() {
+	appendLifecycleLogWithCommand(command, name, "enter")
 
 	return func() {
-		appendLifecycleFileLogWithPath(path, name, "exit", map[string]interface{}{
-			"duration": time.Since(start),
-		})
+		appendLifecycleLogWithCommand(command, name, "exit")
 	}
 }
 
 func logLifecycle(name string) func() {
-	return logLifecycleWithPath(lifecycleFilePath, name)
+	return logLifecycleWithCommand(lifecycleLogCommand, name)
 }
 
-func updateLogPath(model ExampleResourceModel) {
-	if !model.LogFile.IsNull() && !model.LogFile.IsUnknown() {
-		lifecycleFilePath = model.LogFile.ValueString()
+func updateLogCommand(model ExampleResourceModel) {
+	if !model.LogCommand.IsNull() && !model.LogCommand.IsUnknown() {
+		lifecycleLogCommand = model.LogCommand.ValueString()
 	}
 }

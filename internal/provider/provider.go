@@ -44,7 +44,6 @@ func (p *ScaffoldingProvider) Schema(ctx context.Context, req provider.SchemaReq
 }
 
 func (p *ScaffoldingProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
-	done := logLifecycle("ScaffoldingProvider.Configure")
 	defer done()
 
 	// Example client configuration for data sources and resources
