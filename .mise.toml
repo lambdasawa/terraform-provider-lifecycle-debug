@@ -1,0 +1,6 @@
+[tasks.watch]
+run = 'watchexec -e go -- go install .'
+
+[tasks.docs]
+dir = 'tools'
+run = 'go generate ./...'
