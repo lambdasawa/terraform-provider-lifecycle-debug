@@ -13,7 +13,7 @@ var (
 	lifecycleLogMu      sync.Mutex
 )
 
-func appendLifecycleLogWithCommand(command, name, phase string) {
+func appendLifecycleLogWithCommand(command, name, phase string, extra map[string]interface{}) {
 	lifecycleLogMu.Lock()
 	defer lifecycleLogMu.Unlock()
 
@@ -23,13 +23,13 @@ func appendLifecycleLogWithCommand(command, name, phase string) {
 		"phase": phase,
 	}
 
-	b, err := json.Marshal(payload)
+	for k, v := range extra {
+		payload[k] = v
+	}
+
+	b, err := json.MarshalIndent(payload, "", "  ")
 	if err != nil {
-		payload["request_error"] = err.Error()
-		b, err = json.Marshal(payload)
-		if err != nil {
-			return
-		}
+		return
 	}
 
 	cmd := exec.Command("sh", "-c", command)
@@ -39,10 +39,14 @@ func appendLifecycleLogWithCommand(command, name, phase string) {
 }
 
 func logLifecycleWithCommand(command, name string) func() {
-	appendLifecycleLogWithCommand(command, name, "enter")
+	start := time.Now()
+
+	appendLifecycleLogWithCommand(command, name, "enter", nil)
 
 	return func() {
-		appendLifecycleLogWithCommand(command, name, "exit")
+		appendLifecycleLogWithCommand(command, name, "exit", map[string]interface{}{
+			"duration": time.Since(start),
+		})
 	}
 }
 
@@ -50,7 +54,7 @@ func logLifecycle(name string) func() {
 	return logLifecycleWithCommand(lifecycleLogCommand, name)
 }
 
-func updateLogCommand(model ExampleResourceModel) {
+func updateLogCommand(model LifecycleDebugResourceModel) {
 	if !model.LogCommand.IsNull() && !model.LogCommand.IsUnknown() {
 		lifecycleLogCommand = model.LogCommand.ValueString()
 	}

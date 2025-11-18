@@ -17,33 +17,33 @@ import (
 )
 
 // Ensure provider defined types fully satisfy framework interfaces.
-var _ resource.Resource = &ExampleResource{}
-var _ resource.ResourceWithImportState = &ExampleResource{}
+var _ resource.Resource = &LifecycleDebugResource{}
+var _ resource.ResourceWithImportState = &LifecycleDebugResource{}
 
-func NewExampleResource() resource.Resource {
-	return &ExampleResource{}
+func NewLifecycleDebugResource() resource.Resource {
+	return &LifecycleDebugResource{}
 }
 
-// ExampleResource defines the resource implementation.
-type ExampleResource struct {
+// LifecycleDebugResource defines the resource implementation.
+type LifecycleDebugResource struct {
 	client *http.Client
 }
 
-// ExampleResourceModel describes the resource data model.
-type ExampleResourceModel struct {
+// LifecycleDebugResourceModel describes the resource data model.
+type LifecycleDebugResourceModel struct {
 	Id         types.String `tfsdk:"id"`
 	LogCommand types.String `tfsdk:"log_command"`
 }
 
-func (r *ExampleResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
-	done := logLifecycle("ExampleResource.Metadata", req)
+func (r *LifecycleDebugResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
+	done := logLifecycle("LifecycleDebugResource.Metadata")
 	defer done()
 
 	resp.TypeName = "lifecycle-debug"
 }
 
-func (r *ExampleResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
-	done := logLifecycle("ExampleResource.Schema", req)
+func (r *LifecycleDebugResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
+	done := logLifecycle("LifecycleDebugResource.Schema")
 	defer done()
 
 	resp.Schema = schema.Schema{
@@ -53,7 +53,7 @@ func (r *ExampleResource) Schema(ctx context.Context, req resource.SchemaRequest
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "Example identifier",
+				MarkdownDescription: "Lifecycle debug identifier",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -69,8 +69,8 @@ func (r *ExampleResource) Schema(ctx context.Context, req resource.SchemaRequest
 	}
 }
 
-func (r *ExampleResource) Configure(ctx context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
-	done := logLifecycle("ExampleResource.Configure", req)
+func (r *LifecycleDebugResource) Configure(ctx context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+	done := logLifecycle("LifecycleDebugResource.Configure")
 	defer done()
 
 	// Prevent panic if the provider has not been configured.
@@ -92,8 +92,8 @@ func (r *ExampleResource) Configure(ctx context.Context, req resource.ConfigureR
 	r.client = client
 }
 
-func (r *ExampleResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var data ExampleResourceModel
+func (r *LifecycleDebugResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	var data LifecycleDebugResourceModel
 
 	// Read Terraform plan data into the model
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
@@ -104,7 +104,7 @@ func (r *ExampleResource) Create(ctx context.Context, req resource.CreateRequest
 
 	updateLogCommand(data)
 
-	done := logLifecycle("ExampleResource.Create")
+	done := logLifecycle("LifecycleDebugResource.Create")
 	defer done()
 
 	// If applicable, this is a great opportunity to initialize any necessary
@@ -123,8 +123,8 @@ func (r *ExampleResource) Create(ctx context.Context, req resource.CreateRequest
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *ExampleResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var data ExampleResourceModel
+func (r *LifecycleDebugResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	var data LifecycleDebugResourceModel
 
 	// Read Terraform prior state data into the model
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
@@ -135,7 +135,7 @@ func (r *ExampleResource) Read(ctx context.Context, req resource.ReadRequest, re
 
 	updateLogCommand(data)
 
-	done := logLifecycle("ExampleResource.Read")
+	done := logLifecycle("LifecycleDebugResource.Read")
 	defer done()
 
 	// If applicable, this is a great opportunity to initialize any necessary
@@ -150,8 +150,8 @@ func (r *ExampleResource) Read(ctx context.Context, req resource.ReadRequest, re
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *ExampleResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var data ExampleResourceModel
+func (r *LifecycleDebugResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	var data LifecycleDebugResourceModel
 
 	// Read Terraform plan data into the model
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
@@ -162,7 +162,7 @@ func (r *ExampleResource) Update(ctx context.Context, req resource.UpdateRequest
 
 	updateLogCommand(data)
 
-	done := logLifecycle("ExampleResource.Update")
+	done := logLifecycle("LifecycleDebugResource.Update")
 	defer done()
 
 	// If applicable, this is a great opportunity to initialize any necessary
@@ -177,9 +177,9 @@ func (r *ExampleResource) Update(ctx context.Context, req resource.UpdateRequest
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *ExampleResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+func (r *LifecycleDebugResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 
-	var data ExampleResourceModel
+	var data LifecycleDebugResourceModel
 
 	// Read Terraform prior state data into the model
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
@@ -190,7 +190,7 @@ func (r *ExampleResource) Delete(ctx context.Context, req resource.DeleteRequest
 
 	updateLogCommand(data)
 
-	done := logLifecycle("ExampleResource.Delete")
+	done := logLifecycle("LifecycleDebugResource.Delete")
 	defer done()
 
 	// If applicable, this is a great opportunity to initialize any necessary
@@ -202,14 +202,14 @@ func (r *ExampleResource) Delete(ctx context.Context, req resource.DeleteRequest
 	// }
 }
 
-func (r *ExampleResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	done := logLifecycle("ExampleResource.ImportState")
+func (r *LifecycleDebugResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	done := logLifecycle("LifecycleDebugResource.ImportState")
 	defer done()
 
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
 
-func (r *ExampleResource) update(model ExampleResourceModel, name string) func() {
+func (r *LifecycleDebugResource) update(model LifecycleDebugResourceModel, name string) func() {
 	if !model.LogCommand.IsNull() && !model.LogCommand.IsUnknown() {
 		lifecycleLogCommand = model.LogCommand.ValueString()
 	}
